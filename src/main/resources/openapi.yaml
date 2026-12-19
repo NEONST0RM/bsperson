@@ -1,0 +1,195 @@
+openapi: 3.0.4
+info:
+  title: Swagger Person - OpenAPI 3.0
+  description: |-
+    Api of Person
+  termsOfService: https://swagger.io/terms/
+  contact:
+    email: user@swagger.io
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.12
+externalDocs:
+  description: Find out more about Swagger
+  url: https://swagger.io
+servers:
+  - url: /bs-person/api/v3
+tags:
+  - name: person
+    description: Operations about person
+paths:
+  /person:
+    post:
+      tags:
+        - person
+      summary: Create person.
+      description: This can only be done by the logged in person.
+      operationId: createPerson
+      requestBody:
+        description: Created person object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Person'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /person/createWithList:
+    post:
+      tags:
+        - person
+      summary: Creates list of persons with given input array.
+      description: Creates list of users with given input array.
+      operationId: createPersonsWithListInput
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Person'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Person'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /person/{email}:
+    get:
+      tags:
+        - person
+      summary: Get person by person email.
+      description: Get person detail based on email.
+      operationId: getPersonByEmail
+      parameters:
+        - name: email
+          in: path
+          description: The name that needs to be fetched. Use person1 for testing
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '400':
+          description: Invalid personName supplied
+        '404':
+          description: Person not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      tags:
+        - person
+      summary: Update person resource.
+      description: This can only be done by the logged in person.
+      operationId: updatePerson
+      parameters:
+        - name: email
+          in: path
+          description: name that need to be deleted
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Update an existent person in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Person'
+      responses:
+        '200':
+          description: successful operation
+        '400':
+          description: bad request
+        '404':
+          description: user not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      tags:
+        - person
+      summary: Delete person resource.
+      description: This can only be done by the logged in person.
+      operationId: deletePerson
+      parameters:
+        - name: email
+          in: path
+          description: The email that needs to be deleted
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User deleted
+        '400':
+          description: Invalid personName supplied
+        '404':
+          description: User not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Person:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        email:
+          type: string
+          example: john@email.com
+        firstName:
+          type: string
+          example: John
+        age:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 25
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
